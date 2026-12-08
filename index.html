@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Clocks</title>
+<meta name="claude:search" content="An interactive visual narrative: a scrolling walk through Edinburgh, from a ten-second match to a 340-million-year-old volcano. As the reader scrolls, the time scale grows and the page fades from day to night; some clocks ask the reader to press and hold to wait. Photo essay and scrollytelling about slow time, coal and a nuclear waste dome, with handwritten red marks on the author's own photographs.">
+<style>
+/* VOICE: quiet, patient, a walk told in short lines; facts plain, no alarm.
+   IDEA: a tape measure of time laid along one walk — the further you scroll, the longer the clock.
+   PICTURE: the author's own photos, marked in red grease pencil; a ruler that tracks where you are in time.
+   COLOUR and TYPE: day-white fading to night-black as time grows; one red (the pencil, the fire). Big Shoulders numbers, Crimson italic lines, Work Sans notes, a hand for the marks.
+   LAYOUT: one clock per screen, photo and words side by side, alternating; stacked on phones. */
+@font-face{font-family:"Big Shoulders Display";font-weight:700 800;src:url(fonts/BigShoulders-Bold.ttf)}
+@font-face{font-family:"Crimson Pro";font-style:italic;src:url(fonts/CrimsonPro-Italic.ttf)}
+@font-face{font-family:"Work Sans";src:url(fonts/WorkSans-Regular.ttf)}
+@font-face{font-family:"Work Sans";font-weight:600 700;src:url(fonts/WorkSans-Bold.ttf)}
+@font-face{font-family:"Work Sans";font-style:italic;src:url(fonts/WorkSans-Italic.ttf)}
+@font-face{font-family:"Nothing You Could Do";src:url(fonts/NothingYouCouldDo-Regular.ttf)}
+:root{color-scheme:light;--bg:#faf9f6;--ink:#161616;--mute:#6d6a65;--red:#db2d20;--rule:rgba(0,0,0,.18)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip;transition:color .4s}
+img{display:block;max-width:100%}
+.num{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;line-height:.9;letter-spacing:.005em}
+.line{font-family:"Crimson Pro",Georgia,serif;font-style:italic;font-size:clamp(23px,2.5vw,31px);line-height:1.18;margin:.45em 0 .55em;text-wrap:balance}
+.note{color:var(--mute);font-size:16px;margin:0 0 1em;max-width:34em}
+.hand{font-family:"Nothing You Could Do",cursive;color:var(--red)}
+.who{display:block;font-size:21px;line-height:1;margin-top:.55em;transform:rotate(-2deg);transform-origin:left}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+#hero{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(22px,4vw,56px) max(5vw,18px) 28px}
+#hero .mid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,4vw,60px);align-items:end}
+#hero figure{margin:0;align-self:stretch;position:relative;min-height:300px}
+#hero figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#hero figure figcaption{position:absolute;left:10px;bottom:8px;color:#fff;font-size:13px;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+@media(max-width:760px){#hero .mid{grid-template-columns:1fr}#hero figure{min-height:220px;order:-1;margin-top:16px}}
+#hero .top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--mute);font-size:14px}
+#hero h1{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;font-size:clamp(84px,13vw,200px);line-height:.82;margin:clamp(18px,5vh,60px) 0 .12em;letter-spacing:-.005em}
+#hero .sub{font-family:"Crimson Pro",Georgia,serif;font-style:italic;font-size:clamp(22px,2.6vw,32px);line-height:1.2;max-width:24em;margin:0 0 .4em}
+#hero .how{font-size:16px;color:var(--mute);max-width:36em;margin:0}
+.fig{position:relative;min-height:170px;margin-top:clamp(10px,2vh,24px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#hero .go{justify-self:start;margin-top:12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:16px;border-bottom:2px solid var(--red);padding:6px 0}
+</style>
+<header id="hero">
+  <div class="top"><span>An interactive visual narrative</span><span>Creating Visual Narratives · University of Edinburgh · 2026 · B307656</span></div>
+  <div class="mid"><div>
+    <h1>Three<br>Clocks</h1>
+    <p class="sub">One afternoon I walked from the university to a tea room by a loch. Everything I passed was keeping a different time.</p>
+    <p class="how">A match, a cup of tea, a tunnel, a church, a tree, a loch, a volcano. I let each of them speak for a moment. Scroll slowly: every step down is a longer stretch of time, and the light goes with it. Three of them will ask you to wait.</p>
+  </div><figure><img src="img/sunset.jpg" alt="Late sun on Duddingston Loch through pine trees"><figcaption>Duddingston Loch, October</figcaption></figure></div>
+  <div>
+    <div class="fig" id="rulerfig" aria-label="All the clocks on this walk on one time scale, from ten seconds to 340 million years"><svg id="rulersvg" role="img"></svg></div>
+  </div>
+  <a class="go" href="#fire">Start the walk ↓</a>
+</header>
+
+<style>
+#readout{position:fixed;right:max(1.4vw,10px);top:14px;text-align:right;z-index:31;pointer-events:none;opacity:0;transition:opacity .5s}
+@media(max-width:900px){#readout{right:auto;left:50%;top:auto;bottom:10px;transform:translateX(-50%);text-align:center;background:var(--bg);padding:5px 12px;box-shadow:0 2px 12px rgba(0,0,0,.2);white-space:nowrap}#readout small{display:inline;margin-right:6px}#readout b{font-size:19px}}
+#readout.on{opacity:1}
+#readout small{display:block;font-size:13px;color:var(--mute)}
+#readout b{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;font-size:clamp(24px,2.3vw,30px);line-height:1;font-variant-numeric:tabular-nums}
+#side{position:fixed;right:max(1.4vw,10px);top:16vh;height:72vh;width:118px;z-index:30;pointer-events:none;opacity:0;transition:opacity .5s}
+#side.on{opacity:1}
+#side svg{width:100%;height:100%;overflow:visible}
+@media(max-width:900px){#side{display:none}}
+.clock{min-height:100svh;display:flex;align-items:center;padding:clamp(70px,10vh,120px) max(5vw,18px)}
+.clock .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;width:100%;max-width:1280px;margin:0 auto;padding-right:clamp(0px,11vw,170px)}
+.clock.rev .grid>figure{order:2}
+.clock .num{font-size:clamp(54px,7.4vw,104px)}
+figure.ph{position:relative;margin:0}
+figure.ph img{width:100%;height:auto;max-height:78vh;object-fit:cover}
+figure.ph.tall img{max-height:80vh;width:auto;margin:0 auto}
+figure.ph figcaption{font-size:13px;color:var(--mute);margin-top:8px}
+.marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.lab{position:absolute;white-space:nowrap;font-size:clamp(17px,2vw,25px);line-height:1;text-shadow:0 0 6px rgba(255,255,255,.85),0 0 2px rgba(255,255,255,.9)}
+.lab.dk{text-shadow:0 0 6px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.9)}
+@media(max-width:760px){.clock .grid{grid-template-columns:1fr;padding-right:0}.clock.rev .grid>figure{order:0}.clock{min-height:auto;padding-block:64px}}
+</style>
+<div id="readout" aria-hidden="true"><small>time scale</small><b id="ro">10 seconds</b></div>
+<div id="side" aria-hidden="true"><svg id="sidesvg"></svg></div>
+
+<style>
+.match{display:flex;gap:22px;align-items:flex-end;margin:6px 0 4px;flex-wrap:wrap}
+.match svg{width:90px;height:190px;flex:none;overflow:visible}
+.flame{transform-origin:45px 46px;animation:flick .18s infinite alternate}
+@keyframes flick{to{transform:scale(1.06,.94) skewX(2deg)}}
+.smoke{opacity:0}
+.smoke.on{animation:rise 3.2s ease-out forwards}
+@keyframes rise{0%{opacity:.7;transform:translateY(0)}100%{opacity:0;transform:translateY(-60px)}}
+.btn{font:600 16px/1 "Work Sans",sans-serif;color:var(--ink);background:transparent;border:2px solid var(--ink);padding:14px 20px;min-height:48px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.btn:hover{border-color:var(--red)}
+.btn:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.btn.held{background:var(--red);border-color:var(--red);color:#fff}
+.count{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;font-size:46px;line-height:1;font-variant-numeric:tabular-nums}
+.out{font-size:16px;margin:14px 0 0;min-height:4.8em;font-variant-numeric:tabular-nums;max-width:34em}
+.out b{color:var(--red);font-weight:600;overflow-wrap:anywhere}
+.bar{height:6px;background:var(--rule);margin-top:10px;position:relative;max-width:420px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--red);width:0}
+.bar::after{content:"";position:absolute;left:0;top:-4px;width:2px;height:14px;background:var(--red)}
+</style>
+
+<!-- 1 · FIRE -->
+<section class="clock" data-s="10" data-l="a match" id="fire">
+  <div class="grid">
+    <figure class="ph" data-m="matchbox"><img src="img/matchbox.jpg" alt="Oak matchboxes on a window sill, Duddingston Loch outside behind iron bars"><figcaption>Matchboxes in Scottish oak, a craft show by Duddingston Loch</figcaption></figure>
+    <div class="txt">
+      <div class="num">10 seconds</div>
+      <span class="who hand">the match</span><p class="line">“Light me and I’m gone before you finish reading this.”</p><p class="note">I found these oak matchboxes at a small craft show in a house by the loch. Fire, kept in a box. A match burns for about ten seconds.</p>
+      <div class="match">
+        <svg viewBox="0 0 90 190" aria-hidden="true">
+          <rect x="40" y="52" width="10" height="134" rx="2" fill="#c9a26b"/>
+          <rect id="char" x="40" y="52" width="10" height="0" fill="#2a2420"/>
+          <ellipse cx="45" cy="52" rx="8.5" ry="11" fill="#7a2418" id="head"/>
+          <g id="fl" style="display:none"><g class="flame"><path d="M45 4 C 30 24, 28 44, 45 58 C 62 44, 60 24, 45 4 Z" fill="#db2d20" opacity=".9"/><path d="M45 22 C 38 34, 37 46, 45 54 C 53 46, 52 34, 45 22 Z" fill="#f4b04a"/></g></g>
+          <g class="smoke" id="sm"><path d="M45 40 C 35 28, 55 18, 44 4" fill="none" stroke="#999" stroke-width="2.5" stroke-linecap="round"/></g>
+        </svg>
+        <div><div class="count" id="mc">10.0</div><button class="btn" id="strike" type="button">Strike the match</button></div>
+      </div>
+      <p class="out" id="mo">Strike it and watch. You can’t pause it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · TEA -->
+<section class="clock rev" data-s="900" data-l="a cup of tea" id="tea">
+  <div class="grid">
+    <figure class="ph" data-m="cups"><img src="img/cups.jpg" alt="Tea cups turned upside down on saucers in the Garden Room"><figcaption>The Garden Room at Duddingston Kirk, run by volunteers</figcaption></figure>
+    <div class="txt">
+      <div class="num">15 minutes</div>
+      <span class="who hand">the cups</span><p class="line">“We wait upside down for whoever comes in. Pour us, and we stay warm for about fifteen minutes. Then you forget us.”</p>
+      <p class="note">The Garden Room is run by volunteers. This cup started cooling when you arrived.</p>
+      <div class="count" id="tc">15:00</div>
+      <p class="note" id="tn" style="margin-top:6px">left until it is cold</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · WALK -->
+<section class="clock" data-s="7200" data-l="my walk" id="walk">
+  <div class="grid">
+    <figure class="ph tall"><img src="img/road.jpg" alt="A park road under autumn trees with a lamp post, people walking far ahead"><figcaption>Holyrood Park, November</figcaption></figure>
+    <div class="txt">
+      <div class="num">2 hours</div>
+      <span class="who hand">the path</span><p class="line">“People cross me in two hours and think they know me.”</p>
+      <p class="note">My walk, from the university, through Holyrood Park, to Duddingston. Two hours is about as much time as I can hold in my head at once. Everything after this is longer than a day out.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · LILIES -->
+<section class="clock rev" data-s="31557600" data-l="the lilies" id="lilies">
+  <div class="grid">
+    <figure class="ph"><img src="img/lily.jpg" alt="Water lily pads under a willow in Dr Neil's Garden"><figcaption>Dr Neil’s Garden</figcaption></figure>
+    <div class="txt">
+      <div class="num">1 year</div>
+      <span class="who hand">the lilies</span><p class="line">“We come back every summer. Nobody tells us what year it is, and we don’t ask.”</p><p class="note">One year is the first clock here that I can only see in pieces: a summer, then a winter, then a summer again.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · A LIFE -->
+<section class="clock" data-s="2524608000" data-l="a human life" id="life">
+  <div class="grid">
+    <figure class="ph"><img src="img/doors.jpg" alt="Looking out of the Garden Room doors into the church garden"><figcaption>Looking out from the Garden Room</figcaption></figure>
+    <div class="txt">
+      <div class="num">80 years</div>
+      <span class="who hand">the garden door</span><p class="line">“I open for the volunteers every morning. They grow older. I just get a new coat of paint.”</p>
+      <p class="note">A human life, about eighty years, is the longest clock any of us can feel from the inside. Every clock from here on is longer than the person looking at it, so from here on the page gets dark.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.inset{margin-top:18px;max-width:440px;position:relative}
+.inset img{width:100%;height:auto}
+.facts{list-style:none;padding:0;margin:0 0 1em;font-size:16px}
+.facts li{padding:7px 0;border-top:1px solid var(--rule)}
+.facts li:last-child{border-bottom:1px solid var(--rule)}
+</style>
+<!-- 6 · TUNNEL (clock one) -->
+<section class="clock rev" data-s="6153732000" data-l="the tunnel" id="tunnel">
+  <div class="grid">
+    <figure class="ph tall" data-m="tunnel"><img src="img/tunnel.jpg" alt="Inside the Innocent Railway tunnel: an old stone vault, graffiti on the walls, lights in a line"><figcaption>The Innocent Railway tunnel</figcaption></figure>
+    <div class="txt">
+      <div class="num">195 years</div>
+      <span class="who hand">the tunnel</span><p class="line">“Horses pulled coal through me in 1831. Now I wear paint. I’m not in a hurry.”</p>
+      <ul class="facts">
+        <li>The Edinburgh and Dalkeith Railway opened in 1831 to carry coal from the Midlothian pits into Auld Reekie, ‘Old Smoky’, as Edinburgh was called.</li>
+        <li>Its tunnel, built 1827–30, was Scotland’s first railway tunnel.</li>
+      </ul>
+      <div class="wait" data-s="6153732000" data-n="195 years" data-say="“That’s fine,” says the tunnel. “I’m not in a hurry.”"><button class="btn" type="button">Hold to wait</button><p class="out">Press and hold to let time pass. Let go to stop.</p><div class="bar"><i></i></div></div>
+      <figure class="inset" data-m="map"><img src="img/map.jpg" alt="Ordnance Survey map of the 1850s showing the railway tunnel below Arthur's Seat and Duddingston Loch"><figcaption style="font-size:12px;color:var(--mute);margin-top:6px">Ordnance Survey six-inch map, 1850s. Reproduced with the permission of the National Library of Scotland.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · KIRK -->
+<section class="clock" data-s="28401840000" data-l="the kirk" id="kirk">
+  <div class="grid">
+    <figure class="ph tall" data-m="kirk"><img src="img/kirk.jpg" alt="Duddingston Kirk tower above the Garden Room and a stone wall, under grey cloud"><figcaption>Duddingston Kirk and the Garden Room</figcaption></figure>
+    <div class="txt">
+      <div class="num">900 years</div>
+      <span class="who hand">the kirk</span><p class="line">“I have heard about nine hundred years of Sundays. The tea room in my garden is new.”</p>
+      <p class="note">Duddingston Kirk was built in the early twelfth century and is one of the oldest churches in Scotland still in use. I had my tea in its garden without knowing that.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · TREE -->
+<section class="clock rev" data-s="31557600000" data-l="the tree" id="tree">
+  <div class="grid">
+    <figure class="ph tall"><img src="img/araucaria.jpg" alt="A tall monkey puzzle tree with drooping spiky branches"><figcaption>A monkey puzzle tree in Dr Neil’s Garden</figcaption></figure>
+    <div class="txt">
+      <div class="num">1,000 years</div>
+      <span class="who hand">the monkey puzzle tree</span><p class="line">“I come from the Andes. Someone carried my seeds here in the 1790s. I could live a thousand years, and I am still a long way from home.”</p>
+      <p class="note">In the Andes, the Pehuenche people take their name from this tree and its seeds. Its family already grew in the age of the dinosaurs. It made me think about who takes things from whose land, and how long they stay.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · LOCH -->
+<section class="clock" data-s="362912400000" data-l="the loch" id="loch">
+  <div class="grid">
+    <figure class="ph"><img src="img/loch.jpg" alt="Duddingston Loch seen through birch and pine trees in bright sun"><figcaption>Duddingston Loch</figcaption></figure>
+    <div class="txt">
+      <div class="num">11,500 years</div>
+      <span class="who hand">the loch</span><p class="line">“The ice dug me out and then left. I have been filling up ever since.”</p>
+      <p class="note">The hollow of Duddingston Loch was carved by ice. The last of the ice age in Scotland ended about 11,500 years ago. Some clocks are not made by people at all. They are just slow.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+#domebox{position:relative;width:100%;max-width:560px;aspect-ratio:1;margin:0 auto}
+#domebox svg{position:absolute;inset:0;width:100%;height:100%}
+#yr{position:absolute;left:0;bottom:-6px;font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;font-size:clamp(34px,4vw,52px);line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
+</style>
+<!-- 10 · DOME (clock two) -->
+<section class="clock rev" data-s="757382400000" data-l="the waste under the dome" id="dome">
+  <div class="grid">
+    <figure class="ph">
+      <div id="domebox" aria-label="Drawing: an upturned cup seen from above, standing for Runit Dome, while a tea-brown sea closes in as you scroll">
+        <svg viewBox="0 0 400 400" aria-hidden="true">
+          <defs><filter id="ink2"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter></defs>
+          <path id="sea" fill="#8a5a2e" fill-opacity=".55" fill-rule="evenodd" d=""/>
+          <g fill="none" stroke="currentColor" stroke-width="2" filter="url(#ink2)">
+            <circle cx="200" cy="200" r="150" stroke-opacity=".5"/>
+            <circle cx="200" cy="200" r="104"/>
+            <circle cx="200" cy="200" r="60" stroke-opacity=".8"/>
+            <path d="M304 200 q34 -8 40 18 q4 24 -36 20" stroke-opacity=".8"/>
+          </g>
+        </svg>
+        <div id="yr">1980</div>
+      </div>
+      <figcaption>An upturned teacup, drawn from above. It stands in for a place I will not picture.</figcaption>
+    </figure>
+    <div class="txt">
+      <div class="num">24,000 years</div>
+      <span class="who hand">the teacup</span><p class="line">“Turn me upside down and I look like a lid. Far away, a lid like me was built ‘for now’.”</p>
+      <p class="note">Runit Dome, Enewetak Atoll, Marshall Islands: a cap built in 1977–80 over waste from US nuclear tests that stays dangerous for about 24,000 years, on an island a couple of metres above a rising sea. Burning coal, like the coal that came through the tunnel, is part of what raises that sea.</p>
+      <p class="note">I learned about it from <i>Anointed</i>, a videopoem by Kathy Jetñil-Kijiner with Dan Lin. It is not my story to film, so I don’t show the island. A teacup stands in for it. Scroll, and watch the sea instead.</p>
+      <div class="wait" data-s="757382400000" data-n="24,000 years" data-say="The waste under the dome doesn’t let go."><button class="btn" type="button">Hold to wait</button><p class="out">Press and hold to let time pass. Let go to stop.</p><div class="bar"><i></i></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · VOLCANO (clock three) -->
+<section class="clock" data-s="10729584000000000" data-l="Arthur’s Seat" id="seat">
+  <div class="grid">
+    <figure class="ph" data-m="seat"><img src="img/seat.jpg" alt="Arthur's Seat rising above long grass and a path in Holyrood Park"><figcaption>Arthur’s Seat from Holyrood Park</figcaption></figure>
+    <div class="txt">
+      <div class="num">340,000,000 years</div>
+      <span class="who hand">Arthur’s Seat</span><p class="line">“I was here long before the city. When I was burning, this place was a swamp near the equator.”</p>
+      <p class="note">The hill at the start of my walk is a volcano. It erupted about 340 million years ago, in the Carboniferous, the period named after coal. So the walk began with coal and ended with tea.</p>
+      <div class="wait" data-s="10729584000000000" data-n="340,000,000 years" data-say="“I can wait,” says the hill."><button class="btn" type="button">Hold to wait</button><p class="out">Press and hold to let time pass. Let go to stop.</p><div class="bar"><i></i></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#end{position:relative;min-height:100svh;color:#f2efe9;display:flex;align-items:flex-end;background:#0d0d0e}
+#end>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
+#end .in{position:relative;padding:0 max(5vw,18px) clamp(40px,8vh,90px);max-width:1240px;width:100%;margin:0 auto}
+#end .for{font-size:clamp(72px,13vw,170px);line-height:1;margin:0;color:#ff5a4a;text-shadow:0 0 18px rgba(0,0,0,.6)}
+#end .line{max-width:20em;text-shadow:0 1px 10px rgba(0,0,0,.7)}
+#tot{font-size:16px;max-width:34em;color:#e6e2da;text-shadow:0 1px 8px rgba(0,0,0,.8);font-variant-numeric:tabular-nums}
+#tot b{color:#ff8a7c;overflow-wrap:anywhere}
+</style>
+<section id="end" data-l="now">
+  <img src="img/dusk.jpg" alt="Dusk over Edinburgh from Holyrood Park, city lights and lamps along the park road">
+  <div class="in">
+    <p class="line">Walking back, it was already dark. The city was burning its lights, the way it always has.</p>
+    <p class="for hand">for now</p>
+    <p id="tot">You have spent a few minutes here.</p>
+  </div>
+</section>
+
+<style>
+#about{background:#0d0d0e;color:#e9e6e0;padding:clamp(48px,8vh,96px) max(5vw,18px)}
+#about .cols{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px)}
+#about h2{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;font-size:clamp(34px,4vw,48px);line-height:1;margin:0 0 .4em}
+#about p{margin:0 0 1em;color:#cfcbc3}
+#about .q{font-family:"Crimson Pro",Georgia,serif;font-style:italic;font-size:24px;line-height:1.25;color:#fff}
+#about ol{padding-left:1.2em;margin:0;font-size:14px;color:#aaa59c}
+#about li{margin-bottom:.45em}
+#about a{color:#ff8a7c}
+@media(max-width:760px){#about .cols{grid-template-columns:1fr}}
+</style>
+<section id="about">
+  <div class="cols">
+    <div>
+      <h2>About this walk</h2>
+      <p>I took all the photographs myself, on walks between the University of Edinburgh and Dr Neil’s Garden at Duddingston, from September to November 2026. I come from film and television, so I mark my pictures the way photographers mark contact sheets, with a red pencil circle around the part that matters.</p>
+      <p>The idea came from <i>Anointed</i>, where one small person stands on a huge concrete dome. I saw three clocks in that frame: a life, a lid and the waste beneath it. I am not from the Marshall Islands, so I didn’t want to tell their story for them. Instead I looked for the same clocks in my own city, the one that burned the coal.</p>
+      <p>In 2024, geologists voted against starting a new age of the Earth, the Anthropocene, in 1952, the year of the first hydrogen bomb test, at Enewetak, the dome’s own atoll.</p>
+      <p class="q">Who decides what time it is?</p>
+    </div>
+    <div>
+      <h2>Sources</h2>
+      <ol>
+        <li>Jetñil-Kijiner, K. and Lin, D. (2018) <i>Anointed</i> [videopoem].</li>
+        <li>Nixon, R. (2011) <i>Slow Violence and the Environmentalism of the Poor</i>. Harvard University Press.</li>
+        <li>Historic Environment Scotland, Canmore: Edinburgh, St Leonard’s railway tunnel (ID 87307); Duddingston Parish Church (ID 52220).</li>
+        <li>Monaghan, A.A., Browne, M.A.E. and Barfod, D.N. (2014) ‘An improved chronology for the Arthur’s Seat volcano…’, <i>Scottish Journal of Geology</i>, 50(2), pp. 165–172.</li>
+        <li>NatureScot, Duddingston Loch SSSI citation (glacial origin of the loch basin).</li>
+        <li>Scottish Geology Trust, Glen Coe geoguide (end of the last glacial stage, about 11,500 years ago).</li>
+        <li>University of Bergen Botanical Garden; Britannica: <i>Araucaria araucana</i> (lifespan, Jurassic family, seeds to Britain in the 1790s).</li>
+        <li>Witze, A. (2024) ‘Geologists reject the Anthropocene as Earth’s new epoch’, <i>Nature</i>, 627, pp. 249–250.</li>
+        <li>Ordnance Survey six-inch map, 1st edition, 1850s. National Library of Scotland.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="pencil" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
+</defs></svg>
+
+<script>
+{
+const YEAR = 31557600;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+/* ---------- formatting ---------- */
+function human(s) {
+  if (s < 60) return Math.round(s) + (Math.round(s) === 1 ? ' second' : ' seconds');
+  if (s < 3600) { const m = Math.round(s / 60); return m + (m === 1 ? ' minute' : ' minutes'); }
+  if (s < 86400) { const h = Math.round(s / 3600); return h + (h === 1 ? ' hour' : ' hours'); }
+  if (s < YEAR) { const d = Math.round(s / 86400); return d + (d === 1 ? ' day' : ' days'); }
+  const y = s / YEAR;
+  const r = y < 10 ? Math.round(y) : Number(y.toPrecision(2));
+  return r.toLocaleString('en-GB') + (r === 1 ? ' year' : ' years');
+}
+function pct(p) {
+  if (p >= 1) return p.toFixed(1) + '%';
+  if (p <= 0) return '0%';
+  const d = Math.min(40, Math.ceil(-Math.log10(p)) + 1);
+  return p.toFixed(d) + '%';
+}
+function remain(s) {
+  if (s >= YEAR) {
+    const y = Math.floor(s / YEAR), d = Math.floor((s - y * YEAR) / 86400);
+    return y.toLocaleString('en-GB') + (y === 1 ? ' year' : ' years') + ' and ' + d + (d === 1 ? ' day' : ' days');
+  }
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = Math.floor(s % 60);
+  return [d && d + ' days', h && h + ' hours', m && m + ' minutes', x + ' seconds'].filter(Boolean).join(', ');
+}
+
+/* ---------- red pencil rings on photos ---------- */
+function ringPath(cx, cy, rx, ry, rot, seed) {
+  let p = '', s = seed * 9.7, a = rot * Math.PI / 180;
+  const N = 60, T = 1.12;
+  for (let k = 0; k <= N * T; k++) {
+    const t = s + 2 * Math.PI * k / N, g = 1 + 0.05 * k / N, w = 1 + 0.045 * Math.sin(3 * t + s);
+    const x = rx * g * w * Math.cos(t), y = ry * g * w * Math.sin(t);
+    p += (k ? 'L' : 'M') + (cx + x * Math.cos(a) - y * Math.sin(a)).toFixed(2) + ',' + (cy + x * Math.sin(a) + y * Math.cos(a)).toFixed(2);
+  }
+  return p;
+}
+const MARKS = {
+  cups: { rings: [[59, 73, 12.5, 15, -6]], labs: [['now', 74, 88]] },
+  tunnel: { rings: [[56, 17, 20, 7.5, -4], [14, 67, 15, 8.5, 6]], labs: [['1831 stone', 60, 6, 1], ['2026 paint', 3, 78, 1]] },
+  seat: { rings: [[30, 47, 9.5, 6.2, -6]], labs: [['c. 340,000,000 yrs', 41, 33]] },
+  map: { rings: [[20.1, 63.3, 11, 5.4, 29], [69.7, 62.5, 4.6, 7, 0]], labs: [['coal came in here, 1831', 3, 84], ['tea, 2026', 63, 77]] },
+  kirk: { rings: [[34, 42, 9, 6.5, -4]], labs: [['c. 1124', 45, 34]] },
+  matchbox: { rings: [[49.5, 69, 7.5, 6, -4]], labs: [['fire, in a box', 34, 85]] }
+};
+$$('figure[data-m]').forEach((f, i) => {
+  const m = MARKS[f.dataset.m]; if (!m) return;
+  const img = f.querySelector('img');
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'position:relative';
+  img.replaceWith(wrap); wrap.appendChild(img);
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const sv = document.createElementNS(svgNS, 'svg');
+  sv.setAttribute('class', 'marks'); sv.setAttribute('viewBox', '0 0 100 100'); sv.setAttribute('preserveAspectRatio', 'none');
+  m.rings.forEach((r, j) => {
+    const p = document.createElementNS(svgNS, 'path');
+    p.setAttribute('d', ringPath(r[0], r[1], r[2], r[3], r[4], i * 3 + j + 1));
+    p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#db2d20'); p.setAttribute('stroke-width', '3.2');
+    p.setAttribute('stroke-linecap', 'round'); p.setAttribute('vector-effect', 'non-scaling-stroke'); p.setAttribute('opacity', '.88');
+    p.setAttribute('filter', 'url(#pencil)');
+    sv.appendChild(p);
+  });
+  wrap.appendChild(sv);
+  m.labs.forEach(l => {
+    const s = document.createElement('span');
+    s.className = 'lab hand' + (l[3] ? ' dk' : ''); s.textContent = l[0];
+    s.style.left = l[1] + '%'; s.style.top = l[2] + '%'; s.style.transform = 'rotate(-4deg)';
+    wrap.appendChild(s);
+  });
+});
+
+/* ---------- clocks, scale ---------- */
+const clocks = $$('.clock').map(el => ({ el, s: +el.dataset.s, L: Math.log10(+el.dataset.s), name: el.dataset.l }));
+const LMIN = 0, LMAX = 16.4;
+const UNITS = [[0, '1 sec'], [Math.log10(60), '1 min'], [Math.log10(3600), '1 hour'], [Math.log10(86400), '1 day'], [Math.log10(YEAR), '1 year'], [Math.log10(100 * YEAR), '100 yrs'], [Math.log10(1e4 * YEAR), '10,000 yrs'], [Math.log10(1e6 * YEAR), '1 million yrs'], [Math.log10(1e8 * YEAR), '100 million yrs']];
+const HEROLAB = ['match', 'tea', 'walk', 'lilies', 'a life', 'tunnel', 'kirk', 'tree', 'loch', 'dome', 'volcano'];
+
+const hero = $('#rulersvg');
+function drawHero() {
+  const W = hero.clientWidth, H = hero.clientHeight, narrow = W < 560;
+  const x = L => 14 + (W - 28) * (L - LMIN) / (LMAX - LMIN), y = H * 0.68;
+  let s = `<line x1="8" x2="${W - 8}" y1="${y}" y2="${y}" stroke="currentColor" stroke-width="1.5"/>`;
+  UNITS.forEach(([L, t], i) => {
+    s += `<line x1="${x(L)}" x2="${x(L)}" y1="${y}" y2="${y + 9}" stroke="currentColor" stroke-width="1"/>`;
+    if (!narrow || i % 2 === 0) s += `<text x="${x(L)}" y="${y + 28}" font-size="12.5" text-anchor="middle" fill="var(--mute)" font-family="Work Sans">${t}</text>`;
+  });
+  const LV = [0, 1, 2, 0, 1, 3, 0, 2, 1, 3, 0];
+  clocks.forEach((c, i) => {
+    const X = x(c.L), key = [0, 5, 9, 10].includes(i);
+    const yy = y - 22 - LV[i] * (narrow ? 0 : 24);
+    s += `<line x1="${X}" x2="${X}" y1="${y}" y2="${yy + 5}" stroke="#db2d20" stroke-width="1"/>`;
+    s += `<circle cx="${X}" cy="${y}" r="${key ? 6 : 4}" fill="#db2d20"/>`;
+    if (!narrow || key) {
+      const nyy = narrow ? y - 22 - [0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0][i] * 22 : yy;
+      s += `<text x="${X}" y="${nyy}" font-size="${narrow ? 15 : 17}" text-anchor="${i === clocks.length - 1 ? 'end' : 'middle'}" fill="#db2d20" font-family="Nothing You Could Do" transform="rotate(-4 ${X} ${nyy})">${HEROLAB[i]}</text>`;
+    }
+  });
+  hero.innerHTML = s;
+}
+const roHero = new ResizeObserver(drawHero); roHero.observe(hero);
+
+const side = $('#sidesvg');
+let sideY = L => 0;
+function drawSide() {
+  const W = side.clientWidth, H = side.clientHeight;
+  sideY = L => H - H * (L - LMIN) / (LMAX - LMIN);
+  const X = W - 10;
+  let s = `<line x1="${X}" x2="${X}" y1="0" y2="${H}" stroke="currentColor" stroke-opacity=".5" stroke-width="1"/>`;
+  UNITS.forEach(([L, t]) => {
+    s += `<line x1="${X - 6}" x2="${X}" y1="${sideY(L)}" y2="${sideY(L)}" stroke="currentColor" stroke-opacity=".6"/>`;
+    s += `<text x="${X - 10}" y="${sideY(L) + 4}" font-size="11" text-anchor="end" fill="currentColor" fill-opacity=".6" font-family="Work Sans">${t}</text>`;
+  });
+  clocks.forEach(c => { s += `<circle cx="${X}" cy="${sideY(c.L)}" r="2.6" fill="#db2d20"/>`; });
+  s += `<g id="mk"><circle cx="${X}" cy="0" r="7" fill="none" stroke="#db2d20" stroke-width="2"/><line x1="${X - 16}" x2="${X - 8}" y1="0" y2="0" stroke="#db2d20" stroke-width="2"/></g>`;
+  side.innerHTML = s;
+  frame();
+}
+const roSide = new ResizeObserver(drawSide); roSide.observe(side);
+
+/* ---------- scroll: time scale, light ---------- */
+/* each clock has its own light: day for the human clocks, night once a clock outlives us */
+const TONES = [[250, 249, 246], [246, 244, 239], [240, 237, 230], [233, 229, 220], [224, 219, 208], [42, 40, 38], [36, 34, 33], [30, 29, 28], [25, 24, 24], [19, 19, 20], [12, 12, 13]];
+function toneAt(L) {
+  if (L <= clocks[0].L) return TONES[0];
+  for (let i = 0; i < clocks.length - 1; i++) {
+    if (L <= clocks[i + 1].L) {
+      let f = (L - clocks[i].L) / (clocks[i + 1].L - clocks[i].L);
+      if (i === 4) f = f < .5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f);
+      return TONES[i].map((a, k) => a + (TONES[i + 1][k] - a) * f);
+    }
+  }
+  return TONES[TONES.length - 1];
+}
+let ticking = false;
+function frame() {
+  ticking = false;
+  const mid = innerHeight / 2;
+  const anchors = clocks.map(c => { const r = c.el.getBoundingClientRect(); return r.top + r.height / 2; });
+  let L;
+  if (mid <= anchors[0]) {
+    const r = clocks[0].el.getBoundingClientRect();
+    L = Math.max(0, clocks[0].L * (1 - (anchors[0] - mid) / Math.max(1, r.height)));
+  } else if (mid >= anchors[anchors.length - 1]) L = clocks[clocks.length - 1].L;
+  else {
+    let i = 0; while (anchors[i + 1] < mid) i++;
+    const f = (mid - anchors[i]) / (anchors[i + 1] - anchors[i]);
+    L = clocks[i].L + f * (clocks[i + 1].L - clocks[i].L);
+  }
+  const c = toneAt(L);
+  const root = document.documentElement.style;
+  root.setProperty('--bg', `rgb(${c.map(Math.round)})`);
+  const lum = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+  const dark = lum < 0.5;
+  root.setProperty('--ink', dark ? '#f1eee8' : '#161616');
+  root.setProperty('--mute', dark ? '#b3aea5' : '#5f5c57');
+  root.setProperty('--rule', dark ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.18)');
+  document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+  const heroOut = $('#hero').getBoundingClientRect().bottom < innerHeight * 0.4 && $('#end').getBoundingClientRect().top > innerHeight * 0.45;
+  $('#readout').classList.toggle('on', heroOut);
+  $('#side').classList.toggle('on', heroOut);
+  $('#ro').textContent = human(10 ** Math.max(L, 1));
+  const mk = $('#mk'); if (mk) mk.setAttribute('transform', `translate(0 ${sideY(Math.max(L, 0))})`);
+  dome();
+}
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
+addEventListener('resize', frame);
+
+/* ---------- the dome: sea closes in with scroll ---------- */
+function dome() {
+  const sec = $('#dome'), r = sec.getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, (innerHeight * 0.85 - r.top) / (r.height * 0.9)));
+  const R = 205 - p * 150;
+  $('#sea').setAttribute('d', `M-20,-20H420V420H-20Z M${200 - R},200 a${R},${R} 0 1,0 ${2 * R},0 a${R},${R} 0 1,0 ${-2 * R},0Z`);
+  $('#yr').textContent = p < 0.3 ? '1980' : p < 0.6 ? '2026' : p < 0.9 ? '2100' : '?';
+}
+
+/* ---------- 1 · the match ---------- */
+{
+  const btn = $('#strike'), mc = $('#mc'), mo = $('#mo'), fl = $('#fl'), ch = $('#char'), hd = $('#head'), sm = $('#sm');
+  let t0 = 0, raf = 0;
+  btn.addEventListener('click', () => {
+    if (raf) return;
+    sm.classList.remove('on'); fl.style.display = ''; hd.setAttribute('fill', '#3a1a12');
+    btn.disabled = true; btn.textContent = 'Burning…'; mo.textContent = 'Ten seconds, in real time.';
+    t0 = performance.now();
+    const step = now => {
+      const e = Math.min(10, (now - t0) / 1000);
+      mc.textContent = (10 - e).toFixed(1);
+      ch.setAttribute('height', (e / 10 * 96).toFixed(1));
+      fl.style.transform = `translateY(${(e / 10 * 96).toFixed(1)}px)`;
+      if (e < 10) raf = requestAnimationFrame(step);
+      else {
+        raf = 0; fl.style.display = 'none'; void sm.offsetWidth; sm.classList.add('on');
+        mc.textContent = '0.0'; btn.disabled = false; btn.textContent = 'Strike another';
+        mo.innerHTML = '“That was me. Ten seconds.” <b>It is the only clock on this walk you can watch to the end.</b>';
+        setTimeout(() => { if (!raf) { ch.setAttribute('height', '0'); fl.style.transform = ''; hd.setAttribute('fill', '#7a2418'); mc.textContent = '10.0'; } }, 3600);
+      }
+    };
+    raf = requestAnimationFrame(step);
+  });
+}
+
+/* ---------- 2 · the tea ---------- */
+{
+  let start = 0;
+  const tc = $('#tc'), tn = $('#tn');
+  const io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting && !start) { start = performance.now(); tick(); } }); }, { threshold: 0.35 });
+  io.observe($('#tea'));
+  function tick() {
+    const left = Math.max(0, 900 - (performance.now() - start) / 1000);
+    const m = Math.floor(left / 60), s = Math.floor(left % 60);
+    tc.textContent = m + ':' + String(s).padStart(2, '0');
+    if (left <= 0) { tn.textContent = '“I’m cold now. Thank you for staying.” You were here for a quarter of an hour.'; return; }
+    setTimeout(tick, 250);
+  }
+}
+
+/* ---------- hold to wait ---------- */
+$$('.wait').forEach(w => {
+  const S = +w.dataset.s, name = w.dataset.n, btn = w.querySelector('button'), out = w.querySelector('.out'), bar = w.querySelector('.bar i');
+  let held = 0, from = 0, raf = 0;
+  const show = () => {
+    const now = from ? held + (performance.now() - from) / 1000 : held;
+    const p = now / S * 100;
+    out.innerHTML = `You have waited ${now.toFixed(1)} seconds. That is <b>${pct(p)}</b> of ${name}.<br>Keep holding for another ${remain(S - now)}.`;
+    bar.style.width = Math.min(100, p) + '%';
+  };
+  const loop = () => { show(); raf = requestAnimationFrame(loop); };
+  const down = e => { if (from) return; if (e && e.preventDefault) e.preventDefault(); from = performance.now(); btn.classList.add('held'); btn.textContent = 'Waiting…'; loop(); };
+  const up = () => {
+    if (!from) return;
+    held += (performance.now() - from) / 1000; from = 0; cancelAnimationFrame(raf);
+    btn.classList.remove('held'); btn.textContent = 'Hold to wait';
+    show();
+    out.insertAdjacentHTML('beforeend', '<br><span style="color:var(--mute)">You let go. Most people do. ' + (w.dataset.say || '') + '</span>');
+  };
+  btn.addEventListener('pointerdown', down);
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, up));
+  btn.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) down(e); });
+  btn.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') up(); });
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+});
+
+/* ---------- the end: your visit against the volcano ---------- */
+{
+  const t0 = performance.now(), tot = $('#tot');
+  const upd = () => {
+    const s = (performance.now() - t0) / 1000;
+    tot.innerHTML = `You have spent ${remain(s).replace(' and 0 days', '')} on this page. Arthur’s Seat has been here for about 340,000,000 years. Your visit is <b>${pct(s / 10729584000000000 * 100)}</b> of it.`;
+  };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) upd(); }), { threshold: 0.2 });
+  io.observe($('#end'));
+  setInterval(() => { if ($('#end').getBoundingClientRect().top < innerHeight) upd(); }, 1000);
+}
+
+frame();
+}
+</script>
+</body>
+</html>
